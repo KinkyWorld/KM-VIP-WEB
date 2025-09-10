@@ -11,5 +11,6 @@
     "editor.suggest.preview": true,
     "files.autoSave": "afterDelay",
     "files.autoSaveWhenNoErrors": true,
-    "npm.runSilent": false
+    "npm.runSilent": false,
+    "java.compile.nullAnalysis.mode": "automatic"
 }
