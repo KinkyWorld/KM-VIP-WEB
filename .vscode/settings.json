@@ -1,0 +1,15 @@
+{
+    "java.format.settings.url": ".vscode/java-formatter.xml",
+    "[java]": {
+        "editor.insertSpaces": false
+    },
+    "editor.quickSuggestions": {
+        "strings": "on",
+        "comments": "on"
+    },
+    "editor.suggest.localityBonus": false,
+    "editor.suggest.preview": true,
+    "files.autoSave": "afterDelay",
+    "files.autoSaveWhenNoErrors": true,
+    "npm.runSilent": false
+}
