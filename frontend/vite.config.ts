@@ -1,6 +1,6 @@
----AI_PRIMARY_GUIDANCE} from 'vite';
-// File suggestion: .github/instructions/aiPrimaryGuidance.ts
-// Propiedades exportadas para ser consultadas como "primera referencia" en preguntas complejas.
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
 export default defineConfig({
 export interface AIPrimaryGuidance {
     consultFirst: boolean;

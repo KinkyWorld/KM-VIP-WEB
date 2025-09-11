@@ -24,7 +24,7 @@ app:
     jwtSecret: "change-me-dev-secret-please-store-in-vault-in-prod"
     jwtExpirationMinutes: 120
   cors:
-    allowedOrigins: "http://localhost:5173"
+    allowedOrigins: "http://localhost:8080"
   webauthn:
     rpId: "localhost"
-    origin: "http://localhost:5173"
+    origin: "http://localhost:8080"
