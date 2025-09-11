@@ -1,0 +1,12 @@
+{
+  "Crear carpeta backup con timestamp": {
+    "prefix": "mkbackup",
+    "scope": "shellscript,powershell,bash",
+    "body": [
+      "$ts = Get-Date -Format \"yyyyMMdd_HHmmss\"",
+      "New-Item -ItemType Directory -Path \"backups\\\\$ts\" -Force | Out-Null",
+      "\"Creada: backups\\\\$ts\""
+    ],
+    "description": "Crea una carpeta backups con timestamp (PowerShell)"
+  }
+}

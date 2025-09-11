@@ -1,0 +1,2 @@
+﻿2d0d02e (HEAD -> main) NEcesito que me ayudes a restaurar todos los cambios y cosas que he deshechado para luego poder filtrar y mirar si puedo remontarlo para que vaya correctamente, vale? :)
+7241cbd (origin/main, origin/HEAD) feat: Implementar la estructura inicial de la aplicaci├│n KM VIP Web con React y Vite

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Lenguaje: Shell | Propósito: Gradle wrapper | Fecha: 11-09-2025
+exec gradle "$@"

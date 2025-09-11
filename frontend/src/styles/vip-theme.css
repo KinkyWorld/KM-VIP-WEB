@@ -1,0 +1,163 @@
+/* Lenguaje: CSS | Propósito: Tema VIP premium | Fecha: 11-09-2025 */
+
+:root {
+  --vip-gold: #FFD700;
+  --vip-platinum: #E5E4E2;
+  --vip-diamond: #B9F2FF;
+  --vip-black: #1a1a1a;
+  --vip-white: #ffffff;
+  --vip-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --vip-gradient: linear-gradient(135deg, #FFD700, #FFA500);
+}
+
+.vip-designer {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+  color: var(--vip-white);
+  padding: 2rem;
+}
+
+.designer-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.config-panel, .preview-panel {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--vip-gold);
+}
+
+.vip-input, .vip-select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid rgba(255, 215, 0, 0.3);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--vip-white);
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.vip-input:focus, .vip-select:focus {
+  outline: none;
+  border-color: var(--vip-gold);
+  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.2);
+}
+
+.vip-button {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-right: 1rem;
+}
+
+.vip-button.primary {
+  background: var(--vip-gradient);
+  color: var(--vip-black);
+}
+
+.vip-button.secondary {
+  background: transparent;
+  color: var(--vip-gold);
+  border: 2px solid var(--vip-gold);
+}
+
+.vip-button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--vip-shadow);
+}
+
+.vip-card {
+  width: 340px;
+  height: 214px;
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--vip-shadow);
+  background: linear-gradient(135deg, #1a1a1a, #333);
+  margin: 0 auto;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+}
+
+.vip-logo {
+  font-size: 1.5rem;
+  font-weight: bold;
+  background: var(--vip-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.vip-level {
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(255, 215, 0, 0.2);
+  border: 1px solid var(--vip-gold);
+}
+
+.card-number {
+  font-family: 'Courier New', monospace;
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  text-align: center;
+  margin: 1rem 0;
+}
+
+.card-footer {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.holder-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.expiry-date {
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  .designer-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  
+  .vip-card {
+    transform: scale(0.8);
+  }
+}

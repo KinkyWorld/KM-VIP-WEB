@@ -1,0 +1,14 @@
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\modules\trip\TripService.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\modules\analytics\AnalyticsService.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\modules\trip\TripController.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\modules\config\VersionedConfigService.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\modules\notification\NotificationService.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\modules\audit\AuditService.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\config\SecurityConfig.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\modules\exotic\ExoticService.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\modules\exotic\ExoticController.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\KmVipApplication.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\modules\giftcard\GiftcardController.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\modules\analytics\AnalyticsController.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\modules\auth\WebAuthnController.kt
+C:\Users\RAF\Downloads\KM VIP WEB\km-backend\src\main\kotlin\com\kmvip\modules\notification\NotificationController.kt

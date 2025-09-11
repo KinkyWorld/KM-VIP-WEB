@@ -1,0 +1,24 @@
+# Lenguaje: YAML | Propósito: Configuración Prometheus | Fecha: 11-09-2025
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'km-backend'
+    static_configs:
+      - targets: ['km-backend:8081']
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 5s
+
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+rule_files:
+  # - "first_rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          # - alertmanager:9093

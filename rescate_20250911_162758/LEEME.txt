@@ -1,0 +1,2 @@
+﻿Para volver a tu rama anterior: git switch -
+Para ver el stash guardado: git stash list
