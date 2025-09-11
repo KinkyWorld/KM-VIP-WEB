@@ -8,7 +8,7 @@
   <properties>
     <java.version>17</java.version>
     <spring.boot.version>3.3.3</spring.boot.version>
-    <webauthn4j.version>0.26.0.RELEASE</webauthn4j.version>
+    <webauthn4j.version>0.26.0</webauthn4j.version>
     <bucket4j.version>0.10.2</bucket4j.version>
   </properties>
   <dependencyManagement>

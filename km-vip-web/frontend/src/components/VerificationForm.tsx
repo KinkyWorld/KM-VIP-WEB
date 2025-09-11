@@ -2,12 +2,12 @@ import React from 'react';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { VerificationFormValues } from '../forms/types';
-import { verificationSchema } from '../forms/schemas/verificationSchema';
+import verificationSchema from '../forms/schemas/verificationSchema';
 
 const VerificationForm: React.FC = () => {
     const initialValues: VerificationFormValues = {
         email: '',
-        code: '',
+        password: '',
     };
 
     const handleSubmit = (values: VerificationFormValues) => {
@@ -28,9 +28,9 @@ const VerificationForm: React.FC = () => {
                     <ErrorMessage name="email" component="div" />
                 </div>
                 <div>
-                    <label htmlFor="code">Verification Code</label>
-                    <Field type="text" id="code" name="code" />
-                    <ErrorMessage name="code" component="div" />
+                    <label htmlFor="password">Password</label>
+                    <Field type="password" id="password" name="password" />
+                    <ErrorMessage name="password" component="div" />
                 </div>
                 <button type="submit">Verify</button>
             </Form>

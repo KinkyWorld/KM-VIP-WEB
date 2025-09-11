@@ -4,7 +4,7 @@ interface RoleSelectionFormValues {
 
 interface VerificationFormValues {
   email: string;
-  password: string;
+  code: string;
 }
 
 export type { RoleSelectionFormValues, VerificationFormValues };

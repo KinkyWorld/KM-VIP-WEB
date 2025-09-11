@@ -2,8 +2,12 @@ import React from 'react';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 
+type RoleSelectionFormValues = {
+    role: string;
+};
+
 const RoleSelection = () => {
-    const initialValues = {
+    const initialValues: RoleSelectionFormValues = {
         role: ''
     };
 
@@ -12,7 +16,7 @@ const RoleSelection = () => {
             .required('El rol es obligatorio')
     });
 
-    const handleSubmit = (values) => {
+    const handleSubmit = (values: RoleSelectionFormValues) => {
         console.log('Rol seleccionado:', values.role);
     };
 
