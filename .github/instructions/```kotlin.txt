@@ -1,0 +1,62 @@
+```kotlin
+// filepath: c:\Users\RAF\Downloads\KM VIP WEB\vipkm-giftcards\backend\src\main\kotlin\com\vipkm\ledger\LedgerService.kt
+/*
+ * 2025-09-11
+ * Propósito: Firmar y verificar registros (Ed25519) y calcular Merkle root (stub)
+ * Módulo: Auditoría / Integridad
+ * Seguridad: Clave efímera en dev; mover a Vault/HSM en prod
+ * Accesibilidad: N/A
+ * Elección tecnológica: Ed25519 por seguridad moderna y rendimiento
+ * Verificado: 2025-09-11
+ * Palabras clave: ledger, ed25519, merkle
+ */
+package com.vipkm.ledger
+
+import org.springframework.stereotype.Service
+import java.security.KeyPair
+import java.security.KeyPairGenerator
+import java.security.Signature
+import java.util.*
+
+@Service
+class LedgerService {
+
+    private val keyPair: KeyPair = KeyPairGenerator.getInstance("Ed25519").genKeyPair()
+
+    /**
+     * Objetivo: Firmar payload inmutable
+     * Pre: payload normalizado (UTF-8, campos ordenados)
+     * Post: firma base64 URL-safe
+     * Riesgos: Clave dev efímera (no para prod)
+     * Verificado: 2025-09-11
+     * Palabras clave: sign
+     */
+    fun sign(payload: ByteArray): String {
+        val s = Signature.getInstance("Ed25519")
+        s.initSign(keyPair.private)
+        s.update(payload)
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(s.sign())
+    }
+
+    /**
+     * Objetivo: Verificar firma
+     * Pre: firma base64 url-safe
+     * Post: true si válida
+     */
+    fun verify(payload: ByteArray, signatureB64: String): Boolean {
+        val s = Signature.getInstance("Ed25519")
+        s.initVerify(keyPair.public)
+        s.update(payload)
+        val sig = Base64.getUrlDecoder().decode(signatureB64)
+        return s.verify(sig)
+    }
+
+    /**
+     * Objetivo: Calcular Merkle root (stub)
+     * Post: cadena hex ficticia (TODO semana 2)
+     */
+    fun merkleRoot(entries: List<ByteArray>): String {
+        return "MERKLE_STUB_${entries.size}"
+    }
+}
+```
