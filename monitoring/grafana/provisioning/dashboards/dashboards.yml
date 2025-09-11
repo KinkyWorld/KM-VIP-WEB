@@ -1,0 +1,9 @@
+# Lenguaje: YAML | Propósito: Cargar dashboards (incluye WebAuthn) | Fecha: 11-09-2025
+apiVersion: 1
+providers:
+  - name: 'default'
+    orgId: 1
+    folder: ''
+    type: file
+    options:
+      path: /etc/grafana/provisioning/dashboards

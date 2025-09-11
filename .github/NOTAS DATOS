@@ -1,0 +1,47 @@
+-- Lenguaje: SQL | Propósito: Esquema inicial de autenticación y config | Fecha: 11-09-2025
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+CREATE TABLE IF NOT EXISTS app_user (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  username TEXT UNIQUE NOT NULL,
+  user_handle_b64 TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS webauthn_credential (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_username TEXT NOT NULL REFERENCES app_user(username) ON DELETE CASCADE,
+  credential_id_b64 TEXT NOT NULL UNIQUE,
+  public_key_cose_b64 TEXT NOT NULL,
+  counter BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_webauthn_user ON webauthn_credential(user_username);
+
+-- Versionado ligero (config snapshots)
+CREATE TABLE IF NOT EXISTS versioned_config (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  cfg_key TEXT NOT NULL,
+  version INT NOT NULL,
+  parent_version INT,
+  checksum TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  created_by TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (cfg_key, version)
+);
+
+-- Config de tarjeta VIP (última versión materializada)
+CREATE TABLE IF NOT EXISTS vip_card_config (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  cfg_key TEXT NOT NULL UNIQUE,
+  display_name TEXT NOT NULL,
+  gradient_from TEXT NOT NULL,
+  gradient_to TEXT NOT NULL,
+  accent TEXT NOT NULL,
+  font_family TEXT NOT NULL,
+  perks_json TEXT NOT NULL,    -- JSON string (lista de perks)
+  limits_json TEXT NOT NULL,   -- JSON string (límites/reglas)
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:vipkm;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+app:
+  security:
+    jwtSecret: "change-me-dev-secret-please-store-in-vault-in-prod"
+    jwtExpirationMinutes: 120
+  cors:
+    allowedOrigins: "http://localhost:8080"
+  webauthn:
+    rpId: "localhost"
+    origin: "http://localhost:8080"

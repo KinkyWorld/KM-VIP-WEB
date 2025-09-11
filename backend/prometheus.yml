@@ -1,0 +1,8 @@
+# Lenguaje: YAML | Propósito: Scrape de métricas Java | Fecha: 11-09-2025
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: 'java-backend'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['java-backend:8081']

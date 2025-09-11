@@ -1,0 +1,14 @@
+/* Lenguaje: CSS | Propósito: Estilos base | Fecha: 11-09-2025 */
+:root { --accent:#3dd6d0 }
+*{box-sizing:border-box}
+body{margin:0;background:#0b0f19;color:#e8ecf1;font-family:system-ui,Segoe UI,Roboto,Arial}
+.topbar{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:#0b0f1988;border-bottom:1px solid #ffffff14;backdrop-filter: blur(10px)}
+.topbar a{color:#e8ecf1;text-decoration:none;margin:0 8px}
+.container{max-width:1100px;margin:0 auto;padding:24px}
+.card{background:#121826cc;border:1px solid #233044;border-radius:16px;padding:20px}
+.hero{text-align:center;padding:10vh 0}
+.code-box{display:inline-flex;gap:8px;margin-top:16px;background:#121826cc;padding:12px;border-radius:12px;border:1px solid #233044}
+.code-box input{background:transparent;color:#fff;border:none;outline:none;padding:8px 12px;min-width:240px}
+.extras{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.extras button{border:1px solid #233044;background:#0b0f19;color:#e8ecf1;border-radius:999px;padding:6px 12px}
+.extras button.sel{border-color:var(--accent); box-shadow:0 0 0 2px #3dd6d055 inset}

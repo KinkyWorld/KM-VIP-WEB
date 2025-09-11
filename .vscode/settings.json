@@ -12,5 +12,11 @@
     "files.autoSave": "afterDelay",
     "files.autoSaveWhenNoErrors": true,
     "npm.runSilent": false,
-    "java.compile.nullAnalysis.mode": "automatic"
+    "java.compile.nullAnalysis.mode": "automatic",
+    "workbench.editor.alwaysShowEditorActions": true,
+    "workbench.editor.autoLockGroups": {
+        "default": true
+    },
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "java.dependency.syncWithFolderExplorer": false
 }

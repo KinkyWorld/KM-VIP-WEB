@@ -1,0 +1,68 @@
+﻿# Lenguaje: YAML | Propósito: CI E2E con Playwright | Fecha: 11-09-2025
+name: E2E
+on: { push: { branches: [ main ] }, pull_request: {}, workflow_dispatch: {} }
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: km, POSTGRES_PASSWORD: km, POSTGRES_DB: kmvip }
+        options: >-
+          --health-cmd="pg_isready -U km"
+          --health-interval=10s --health-timeout=5s --health-retries=5
+        ports: ["5432:5432"]
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, "java-version": 17 }
+      - name: Build backend
+        working-directory: backend/java-backend
+        run: mvn -q -DskipTests package
+      - name: Run backend
+        working-directory: backend/java-backend
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/kmvip
+          SPRING_DATASOURCE_USERNAME: km
+          SPRING_DATASOURCE_PASSWORD: km
+          SPRING_DATA_REDIS_HOST: localhost
+          SPRING_DATA_REDIS_PORT: 6379
+          APP_JWT_SECRET: ci-secret
+          APP_COOKIE_DOMAIN: localhost
+          APP_COOKIE_SECURE: "false"
+          APP_RP_ID: localhost
+          APP_ORIGIN: http://localhost:5173
+          APP_RP_NAME: KM VIP WEB (Java)
+        run: nohup java -jar target/*.jar --server.port=8081 > ../../backend.log 2>&1 &
+      - name: Wait for backend
+        run: |
+          for i in {1..45}; do curl -fsS http://localhost:8081/actuator/health && break; sleep 2; done
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install frontend
+        working-directory: frontend
+        run: npm ci
+      - name: Build frontend
+        working-directory: frontend
+        env: { VITE_API_BASE_URL: http://localhost:8081 }
+        run: npm run build
+      - name: Start preview
+        working-directory: frontend
+        run: nohup npm run preview -- --host 0.0.0.0 --port 5173 > ../preview.log 2>&1 &
+      - name: Wait for frontend
+        run: |
+          for i in {1..30}; do curl -fsS http://localhost:5173 && break; sleep 2; done
+      - name: Install Playwright
+        working-directory: frontend
+        run: npx playwright install --with-deps
+      - name: Run E2E
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Upload logs on fail
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: logs, path: "backend.log\nfrontend/preview.log" }

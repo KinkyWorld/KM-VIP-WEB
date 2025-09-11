@@ -1,29 +1,59 @@
+# Lenguaje: YAML | Propósito: Orquestación dev estable | Fecha: 11-09-2025
 version: "3.9"
 services:
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+    restart: unless-stopped
+
   postgres:
     image: postgres:16
-    container_name: vipkm_pg
     environment:
-      POSTGRES_DB: vipkm
-      POSTGRES_USER: vipkm
-      POSTGRES_PASSWORD: vipkm
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: km
+      POSTGRES_PASSWORD: km
+      POSTGRES_DB: kmvip
+    ports: ["5432:5432"]
     volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U vipkm -d vipkm"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    restart: unless-stopped
 
-  adminer:
-    image: adminer:4
-    restart: always
-    ports: ["8081:8080"]
-    depends_on:
-      postgres:
-        condition: service_healthy
+  java-backend:
+    build:
+      context: ./backend/java-backend
+      dockerfile: Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/kmvip
+      SPRING_DATASOURCE_USERNAME: km
+      SPRING_DATASOURCE_PASSWORD: km
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      APP_JWT_SECRET: dev-secret
+      APP_ORIGIN: http://localhost:5173
+    depends_on: [redis, postgres]
+    ports: ["8081:8081"]
+    restart: unless-stopped
 
-volumes:
-  pgdata: {}
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        API_BASE_URL: http://java-backend:8081
+    depends_on: [java-backend]
+    ports: ["5173:80"]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [java-backend]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:10.4.5
+    ports: ["3000:3000"]
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on: [prometheus]
+    restart: unless-stopped

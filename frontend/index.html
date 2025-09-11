@@ -15,3 +15,113 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+proxy: { '/api': { target: 'http://localhost:8081', changeOrigin: true, secure: false } }
+
+import axios from 'axios'
+
+function readCookie(name: string) {
+  return document.cookie.split('; ').find(c => c.startsWith(name + '='))?.split('=')[1]
+}
+
+export const api = axios.create({ baseURL: '/api', withCredentials: true })
+
+api.interceptors.request.use(cfg => {
+  const csrf = readCookie('XSRF-TOKEN')
+  if (csrf && cfg.method && !['get','head','options'].includes(cfg.method)) {
+    cfg.headers = { ...(cfg.headers||{}), 'X-CSRF-Token': decodeURIComponent(csrf) }
+  }
+  return cfg
+})
+
+export async function ensureCsrf() {
+  try { await api.get('/csrf') } catch {}
+}
+
+// filepath: c:\Users\RAF\Downloads\KM VIP WEB\frontend\src\pages\PasskeysRegister.tsx
+import React from 'react'
+import { startRegistration } from '@simplewebauthn/browser'
+import { api } from '@/lib/api'
+
+export default function PasskeysRegister() {
+  const [username, setUsername] = React.useState('vip@example.com')
+  const [msg, setMsg] = React.useState('')
+  const [busy, setBusy] = React.useState(false)
+
+  const onRegister = async () => {
+    setBusy(true); setMsg('')
+    try {
+      const { data: options } = await api.post('/webauthn/registration/options', { username })
+      const attResp = await startRegistration(options)
+      const { data: res } = await api.post('/webauthn/registration/verify', { username, attResp })
+      setMsg(res?.ok ? 'Passkey registrada' : 'Fallo en registro')
+    } catch { setMsg('Error en registro') }
+    finally { setBusy(false) }
+  }
+
+  return (
+    <div className="card">
+      <h2>Registrar Passkey</h2>
+      <label>Usuario</label>
+      <input value={username} onChange={e => setUsername(e.target.value)} placeholder="email o alias" />
+      <button onClick={onRegister} disabled={busy}>{busy ? 'Procesando…' : 'Registrar'}</button>
+      {msg && <p className="hint">{msg}</p>}
+    </div>
+  )
+}
+
+// filepath: c:\Users\RAF\Downloads\KM VIP WEB\frontend\src\pages\PasskeysLogin.tsx
+import React from 'react'
+import { startAuthentication } from '@simplewebauthn/browser'
+import { api } from '@/lib/api'
+
+export default function PasskeysLogin() {
+  const [username, setUsername] = React.useState('vip@example.com')
+  const [msg, setMsg] = React.useState('')
+  const [busy, setBusy] = React.useState(false)
+
+  const onLogin = async () => {
+    setBusy(true); setMsg('')
+    try {
+      const { data: options } = await api.post('/webauthn/authentication/options', { username })
+      const authResp = await startAuthentication(options)
+      const { data: verify } = await api.post('/webauthn/authentication/verify', { username, authResp })
+      setMsg(verify?.ok ? 'Login OK' : 'Login fallido')
+    } catch { setMsg('Error en login') }
+    finally { setBusy(false) }
+  }
+
+  return (
+    <div className="card">
+      <h2>Login con Passkey</h2>
+      <label>Usuario</label>
+      <input value={username} onChange={e => setUsername(e.target.value)} />
+      <button onClick={onLogin} disabled={busy}>{busy ? 'Verificando…' : 'Entrar'}</button>
+      {msg && <p className="hint">{msg}</p>}
+    </div>
+  )
+}
+
+// filepath: c:\Users\RAF\Downloads\KM VIP WEB\frontend\src\main.tsx
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import App from './App'
+import { ensureCsrf } from '@/lib/api'
+
+const root = ReactDOM.createRoot(document.getElementById('root')!)
+root.render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </React.StrictMode>
+)
+
+function App() {
+  React.useEffect(() => { ensureCsrf() }, [])
+  return (
+    <div>
+      {/* Resto de tu aplicación */}
+    </div>
+  )
+}

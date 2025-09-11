@@ -1,0 +1,27 @@
+{"properties": [
+  {
+    "name": "app.cors.allowed-origins",
+    "type": "java.lang.String",
+    "description": "Comma-separated list of allowed CORS origins for cross-origin requests"
+  },
+  {
+    "name": "app.security.jwt-secret",
+    "type": "java.lang.String",
+    "description": "Secret key used for JWT token signing and verification. Must be at least 256 bits for HS256."
+  },
+  {
+    "name": "app.webauthn.rp-id",
+    "type": "java.lang.String",
+    "description": "Relying Party identifier for WebAuthn authentication, typically the domain name"
+  },
+  {
+    "name": "app.security.jwtExpirationMinutes",
+    "type": "java.lang.Integer",
+    "description": "Number of minutes before a JWT token expires"
+  },
+  {
+    "name": "app.webauthn.origin",
+    "type": "java.lang.String",
+    "description": "Expected origin for WebAuthn ceremonies, must match the application's URL"
+  }
+]}

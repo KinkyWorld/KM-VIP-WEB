@@ -1,0 +1,639 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>my-app</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+    </properties>
+
+    <dependencies>
+        <!-- ...existing code... -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>0.11.5</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>0.11.5</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>0.11.5</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-json</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.flipkart.zjsonpatch</groupId>
+            <artifactId>zjsonpatch</artifactId>
+            <version>0.4.14</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>net.logstash.logback</groupId>
+            <artifactId>logstash-logback-encoder</artifactId>
+            <version>7.4</version>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <version>2.25.63</version>
+        </dependency>
+
+        <!-- REST (necesario para los @Controller/@RestController) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+            <version>3.1.8</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>1.0.95</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.8.1</version>
+                <configuration>
+                    <source>1.8</source>
+                    <target>1.8</target>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
+app.jwt.secret=dev-super-secret-please-change
+app.jwt.accessMinutes=10
+app.jwt.refreshDays=7
+app.cookie.domain=localhost
+app.cookie.secure=false
+spring.data.redis.host=127.0.0.1
+spring.data.redis.port=6379
+
+# Rate limit ventanas (ms) y máximos
+app.rl.global.windowMs=900000
+app.rl.global.max=300
+app.rl.auth.windowMs=600000
+app.rl.auth.max=30
+
+package com.km.vip.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.cors.*;
+
+import java.util.List;
+
+@Configuration
+public class CorsConfig {
+  @Bean
+  public CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration cfg = new CorsConfiguration();
+    cfg.setAllowedOrigins(List.of("http://localhost:5173"));
+    cfg.setAllowedMethods(List.of("GET","POST","PUT","DELETE","OPTIONS"));
+    cfg.setAllowedHeaders(List.of("Content-Type","Authorization","X-CSRF-Token"));
+    cfg.setAllowCredentials(true);
+    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", cfg);
+    return source;
+  }
+}
+
+package com.km.vip.security;
+
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+
+@Component
+@Order(2)
+public class CsrfFilter implements Filter {
+  private static boolean isSafe(String m) {
+    return m.equalsIgnoreCase("GET") || m.equalsIgnoreCase("HEAD") || m.equalsIgnoreCase("OPTIONS");
+  }
+  @Override
+  public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+      throws IOException, ServletException {
+    HttpServletRequest req = (HttpServletRequest) request;
+    HttpServletResponse res = (HttpServletResponse) response;
+
+    String path = req.getRequestURI();
+    if (!path.startsWith("/api")) { chain.doFilter(request, response); return; }
+    if (isSafe(req.getMethod())) { chain.doFilter(request, response); return; }
+
+    String header = req.getHeader("X-CSRF-Token");
+    String cookie = null;
+    if (req.getCookies() != null) {
+      for (Cookie c : req.getCookies()) {
+        if ("XSRF-TOKEN".equals(c.getName())) { cookie = c.getValue(); break; }
+      }
+    }
+    if (cookie != null && cookie.equals(header)) {
+      chain.doFilter(request, response);
+    } else {
+      res.setStatus(403);
+      res.setContentType("application/json");
+      res.getWriter().write("{\"error\":\"CSRF\"}");
+    }
+  }
+}
+
+package com.km.vip.security;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api")
+public class CsrfController {
+  private final SecureRandom rnd = new SecureRandom();
+  @Value("${app.cookie.domain}") String cookieDomain;
+  @Value("${app.cookie.secure}") boolean cookieSecure;
+
+  @GetMapping("/csrf")
+  public ResponseEntity<?> csrf() {
+    byte[] buf = new byte[24]; rnd.nextBytes(buf);
+    String token = Base64.getUrlEncoder().withoutPadding().encodeToString(buf);
+    ResponseCookie c = ResponseCookie.from("XSRF-TOKEN", token)
+        .httpOnly(false).secure(cookieSecure).path("/").sameSite("Lax").domain(cookieDomain).build();
+    return ResponseEntity.ok().header("Set-Cookie", c.toString()).body(Map.of("token", token));
+  }
+}
+
+package com.km.vip.security;
+
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.SignatureAlgorithm;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import java.security.Key;
+import java.time.Instant;
+import java.util.Date;
+import java.util.Map;
+
+@Component
+public class JwtUtil {
+  private final Key key;
+  private final long accessMinutes;
+
+  public JwtUtil(@Value("${app.jwt.secret}") String secret,
+                 @Value("${app.jwt.accessMinutes}") long accessMinutes) {
+    byte[] k = secret.length() < 32 ? secret.repeat(2).getBytes() : secret.getBytes();
+    this.key = Keys.hmacShaKeyFor(k.length >= 64 ? k : (new String(k) + "0123456789abcdef0123456789abcdef").getBytes());
+    this.accessMinutes = accessMinutes;
+  }
+
+  public String issueAccess(String sub, Map<String, Object> claims) {
+    Instant now = Instant.now();
+    return Jwts.builder()
+        .setSubject(sub)
+        .addClaims(claims)
+        .setIssuedAt(Date.from(now))
+        .setExpiration(Date.from(now.plusSeconds(accessMinutes * 60)))
+        .signWith(key, SignatureAlgorithm.HS256)
+        .compact();
+  }
+}
+
+package com.km.vip.security;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseCookie;
+import org.springframework.stereotype.Service;
+
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.util.Base64;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Service
+public class SessionService {
+  private final SecureRandom rnd = new SecureRandom();
+  private final Map<String, String> refreshStore = new ConcurrentHashMap<>();
+  private final int refreshDays;
+  private final String cookieDomain;
+  private final boolean cookieSecure;
+  private final JwtUtil jwt;
+
+  public SessionService(JwtUtil jwt,
+                        @Value("${app.jwt.refreshDays}") int refreshDays,
+                        @Value("${app.cookie.domain}") String cookieDomain,
+                        @Value("${app.cookie.secure}") boolean cookieSecure) {
+    this.jwt = jwt; this.refreshDays = refreshDays; this.cookieDomain = cookieDomain; this.cookieSecure = cookieSecure;
+  }
+
+  private String newToken() {
+    byte[] buf = new byte[48]; rnd.nextBytes(buf);
+    return Base64.getUrlEncoder().withoutPadding().encodeToString(buf);
+  }
+
+  public record Tokens(String accessToken, ResponseCookie refreshCookie) {}
+
+  public Tokens establishSession(String username) {
+    String refresh = newToken();
+    refreshStore.put(refresh, username);
+    String access = jwt.issueAccess(username, Map.of("amr","webauthn"));
+    ResponseCookie cookie = ResponseCookie.from("refresh_token", refresh)
+        .httpOnly(true).secure(cookieSecure).sameSite("Lax").path("/api")
+        .domain(cookieDomain).maxAge(Duration.ofDays(refreshDays)).build();
+    return new Tokens(access, cookie);
+  }
+
+  public Tokens rotate(String oldRefresh) {
+    String user = refreshStore.remove(oldRefresh);
+    if (user == null) return null;
+    return establishSession(user);
+  }
+
+  public ResponseCookie clearCookie() {
+    return ResponseCookie.from("refresh_token","").path("/api").domain(cookieDomain)
+        .httpOnly(true).secure(cookieSecure).sameSite("Lax").maxAge(0).build();
+  }
+}
+
+package com.km.vip.security;
+
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/session")
+public class SessionController {
+  private final SessionService sessions;
+
+  public SessionController(SessionService sessions) { this.sessions = sessions; }
+
+  @PostMapping("/refresh")
+  public ResponseEntity<?> refresh(HttpServletRequest req) {
+    String refresh = null;
+    if (req.getCookies()!=null) {
+      for (Cookie c : req.getCookies()) if ("refresh_token".equals(c.getName())) refresh = c.getValue();
+    }
+    if (refresh == null) return ResponseEntity.status(401).body(Map.of("error","no refresh"));
+    var rotated = sessions.rotate(refresh);
+    if (rotated == null) return ResponseEntity.status(401).body(Map.of("error","invalid refresh"));
+    return ResponseEntity.ok().header("Set-Cookie", rotated.refreshCookie().toString())
+        .body(Map.of("accessToken", rotated.accessToken()));
+  }
+
+  @PostMapping("/logout")
+  public ResponseEntity<?> logout() {
+    return ResponseEntity.ok().header("Set-Cookie", sessions.clearCookie().toString())
+        .body(Map.of("ok", true));
+  }
+}
+
+package com.km.vip.webauthn;
+
+import com.km.vip.security.SessionService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/webauthn")
+public class WebAuthnController {
+  private final RelyingParty rp;
+  private final InMemoryCredentialRepository repo;
+  private final SessionService sessions;
+
+  public WebAuthnController(RelyingParty rp, InMemoryCredentialRepository repo, SessionService sessions) {
+    this.rp = rp; this.repo = repo; this.sessions = sessions;
+  }
+
+  @PostMapping("/registration/options")
+  public ResponseEntity<?> registrationOptions(@RequestBody RegistrationOptionsRequest body) {
+    var user = repo.getOrCreateUser(body.username);
+    var opts = rp.startRegistration(
+        user,
+        AuthenticatorSelection.builder()
+            .requireResidentKey(false)
+            .userVerification(UserVerificationRequirement.PREFERRED)
+            .build(),
+        AttestationConveyancePreference.NONE
+    );
+    user.currentChallenge = opts.getPublicKey().getChallenge().getBase64Url();
+    if (repo instanceof RedisCredentialRepository rcr) { rcr.save(user); }
+    return ResponseEntity.ok(opts);
+  }
+
+  @PostMapping("/registration/verify")
+  public ResponseEntity<?> registrationVerify(@RequestBody RegistrationVerifyRequest body) {
+    var user = repo.getOrCreateUser(body.username);
+    var info = rp.finishRegistration(user, body.response);
+    var pubKey = new ByteArray(info.getCredential().getPublicKeyCose().getBytes());
+    repo.getOrCreateUser(user.username).credentials.add(
+        new InMemoryCredentialRepository.Credential(
+            info.getId(), pubKey, 0
+        )
+    );
+    user.currentChallenge = null;
+    if (repo instanceof RedisCredentialRepository rcr) { rcr.save(user); }
+    return ResponseEntity.ok().body("{\"ok\":true}");
+  }
+
+  @PostMapping("/authentication/options")
+  public ResponseEntity<?> authenticationOptions(@RequestBody AuthOptionsRequest body) {
+    var user = repo.getOrCreateUser(body.username);
+    var opts = rp.startAuthentication(user, body.credentialIds);
+    user.currentAuthChallenge = opts.getPublicKey().getChallenge().getBase64Url();
+    if (repo instanceof RedisCredentialRepository rcr) { rcr.save(user); }
+    return ResponseEntity.ok(req);
+  }
+
+  @PostMapping("/authentication/verify")
+  public ResponseEntity<?> authenticationVerify(@RequestBody AuthVerifyRequest body) {
+    var user = repo.getOrCreateUser(body.username);
+    if (user.currentAuthChallenge == null) {
+      return ResponseEntity.badRequest().body("{\"error\":\"Sin challenge activo\"}");
+    }
+    var result = rp.finishAuthentication(user, body.response);
+    if (!result.isSuccess()) {
+      return ResponseEntity.status(401).body("{\"error\":\"Autenticación fallida\"}");
+    }
+    user.currentAuthChallenge = null;
+    if (repo instanceof RedisCredentialRepository rcr) { rcr.save(user); }
+    var tokens = sessions.establishSession(user.username);
+    return ResponseEntity.ok()
+        .header("Set-Cookie", tokens.refreshCookie().toString())
+        .body(java.util.Map.of("ok", true, "accessToken", tokens.accessToken()));
+  }
+}
+
+package com.km.vip.rate;
+
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.annotation.Order;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.time.Duration;
+
+@Component
+@Order(1)
+public class RedisRateLimitFilter implements Filter {
+
+  private final StringRedisTemplate redis;
+  private final long gWindowMs, aWindowMs;
+  private final long gMax, aMax;
+
+  public RedisRateLimitFilter(
+      StringRedisTemplate redis,
+      @Value("${app.rl.global.windowMs}") long gWindowMs,
+      @Value("${app.rl.global.max}") long gMax,
+      @Value("${app.rl.auth.windowMs}") long aWindowMs,
+      @Value("${app.rl.auth.max}") long aMax
+  ) {
+    this.redis = redis; this.gWindowMs = gWindowMs; this.gMax = gMax; this.aWindowMs = aWindowMs; this.aMax = aMax;
+  }
+
+  @Override
+  public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+      throws IOException, ServletException {
+    HttpServletRequest req = (HttpServletRequest) request;
+    HttpServletResponse res = (HttpServletResponse) response;
+
+    String path = req.getRequestURI();
+    if (!path.startsWith("/api")) { chain.doFilter(request, response); return; }
+
+    boolean isAuth = path.startsWith("/api/webauthn/");
+    long window = isAuth ? aWindowMs : gWindowMs;
+    long max = isAuth ? aMax : gMax;
+
+    String ip = req.getRemoteAddr();
+    long slot = System.currentTimeMillis() / window;
+    String key = "rl:" + (isAuth ? "auth" : "global") + ":" + ip + ":" + slot;
+
+    Long count = redis.opsForValue().increment(key);
+    if (count != null && count == 1L) {
+      redis.expire(key, Duration.ofMillis(window));
+    }
+    if (count != null && count > max) {
+      res.setStatus(429);
+      res.setContentType("application/json");
+      res.getWriter().write("{\"error\":\"Rate limit excedido\"}");
+      return;
+    }
+    chain.doFilter(request, response);
+  }
+}
+
+package com.km.vip.webauthn;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yubico.webauthn.CredentialRepository;
+import com.yubico.webauthn.RegistrationStorage;
+import com.yubico.webauthn.data.*;
+import org.springframework.data.redis.core.StringRedisTemplate;
+
+import java.security.SecureRandom;
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class RedisCredentialRepository implements CredentialRepository, RegistrationStorage {
+
+  private final StringRedisTemplate redis;
+  private final ObjectMapper mapper = new ObjectMapper();
+  private final SecureRandom rnd = new SecureRandom();
+
+  public RedisCredentialRepository(StringRedisTemplate redis) {
+    this.redis = redis;
+  }
+
+  private record UserDTO(String username, String userHandleB64, List<CredDTO> credentials, String currentChallenge, String currentAuthChallenge) {}
+  private record CredDTO(String credIdB64, String pubKeyCoseB64, long counter) {}
+
+  private String keyUser(String username) { return "webauthn:user:" + username; }
+  private String keyHandle(String handleB64) { return "webauthn:handle:" + handleB64; }
+
+  public InMemoryCredentialRepository.User getOrCreateUser(String username) {
+    var u = load(username);
+    if (u == null) {
+      byte[] h = new byte[32]; rnd.nextBytes(h);
+      var user = new InMemoryCredentialRepository.User(username, new ByteArray(h));
+      save(user);
+      return user;
+    }
+    var user = new InMemoryCredentialRepository.User(u.username(), new ByteArray(Base64.getUrlDecoder().decode(u.userHandleB64())));
+    if (u.credentials()!=null) {
+      for (var c : u.credentials()) {
+        user.credentials.add(new InMemoryCredentialRepository.Credential(
+            new ByteArray(Base64.getUrlDecoder().decode(c.credIdB64())),
+            new ByteArray(Base64.getUrlDecoder().decode(c.pubKeyCoseB64())),
+            c.counter()
+        ));
+      }
+    }
+    user.currentChallenge = u.currentChallenge();
+    user.currentAuthChallenge = u.currentAuthChallenge();
+    return user;
+  }
+
+  public void save(InMemoryCredentialRepository.User user) {
+    var creds = user.credentials.stream().map(c ->
+        new CredDTO(c.credentialId.getBase64Url(), c.publicKeyCose.getBase64Url(), c.counter)
+    ).collect(Collectors.toList());
+    var dto = new UserDTO(user.username, user.userHandle.getBase64Url(), creds, user.currentChallenge, user.currentAuthChallenge);
+    try {
+      redis.opsForValue().set(keyUser(user.username), mapper.writeValueAsString(dto));
+      redis.opsForValue().set(keyHandle(user.userHandle.getBase64Url()), user.username);
+    } catch (Exception e) {
+      throw new RuntimeException(e);
+    }
+  }
+
+  private UserDTO load(String username) {
+    String json = redis.opsForValue().get(keyUser(username));
+    if (json == null) return null;
+    try { return mapper.readValue(json, new TypeReference<UserDTO>() {}); }
+    catch (Exception e) { throw new RuntimeException(e); }
+  }
+
+  // CredentialRepository
+
+  @Override
+  public Set<PublicKeyCredentialDescriptor> getCredentialIdsForUsername(String username) {
+    var u = load(username);
+    if (u == null || u.credentials()==null) return Set.of();
+    return u.credentials().stream().map(c ->
+        PublicKeyCredentialDescriptor.builder()
+            .id(new ByteArray(Base64.getUrlDecoder().decode(c.credIdB64())))
+            .type(PublicKeyCredentialType.PUBLIC_KEY).build()
+    ).collect(Collectors.toSet());
+  }
+
+  @Override
+  public Optional<ByteArray> getUserHandleForUsername(String username) {
+    var u = load(username);
+    if (u == null) return Optional.empty();
+    return Optional.of(new ByteArray(Base64.getUrlDecoder().decode(u.userHandleB64())));
+  }
+
+  @Override
+  public Optional<String> getUsernameForUserHandle(ByteArray userHandle) {
+    String u = redis.opsForValue().get(keyHandle(userHandle.getBase64Url()));
+    return Optional.ofNullable(u);
+  }
+
+  @Override
+  public Optional<RegisteredCredential> lookup(ByteArray credentialId, ByteArray userHandle) {
+    var uName = getUsernameForUserHandle(userHandle).orElse(null);
+    if (uName == null) return Optional.empty();
+    var u = load(uName);
+    if (u == null || u.credentials()==null) return Optional.empty();
+    return u.credentials().stream()
+        .filter(c -> c.credIdB64().equals(credentialId.getBase64Url()))
+        .findFirst()
+        .map(c -> RegisteredCredential.builder()
+            .credentialId(credentialId)
+            .userHandle(userHandle)
+            .publicKeyCose(new ByteArray(Base64.getUrlDecoder().decode(c.pubKeyCoseB64())))
+            .signatureCount(c.counter())
+            .build());
+  }
+
+  @Override
+  public Set<RegisteredCredential> lookupAll(ByteArray credentialId) {
+    // No índice global en demo; devolver vacío
+    return Set.of();
+  }
+}
+
+package com.km.vip.webauthn;
+
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class WebAuthnConfig {
+
+  @Bean
+  public InMemoryCredentialRepository credentialRepository(StringRedisTemplate redis) {
+    // Usa Redis-backed repo en prod; in-memory si no hay Redis disponible
+    try {
+      redis.hasKey("health");
+      return new InMemoryCredentialRepository() {
+        private final RedisCredentialRepository rr = new RedisCredentialRepository(redis);
+        @Override public User getOrCreateUser(String username) { return rr.getOrCreateUser(username); }
+        @Override public Set<PublicKeyCredentialDescriptor> getCredentialIdsForUsername(String username){ return rr.getCredentialIdsForUsername(username);}
+        @Override public Optional<ByteArray> getUserHandleForUsername(String username){ return rr.getUserHandleForUsername(username); }
+        @Override public Optional<String> getUsernameForUserHandle(ByteArray userHandle){ return rr.getUsernameForUserHandle(userHandle); }
+        @Override public Optional<RegisteredCredential> lookup(ByteArray credentialId, ByteArray userHandle){ return rr.lookup(credentialId,userHandle); }
+        @Override public Set<RegisteredCredential> lookupAll(ByteArray credentialId){ return rr.lookupAll(credentialId); }
+      };
+    } catch (Exception e) {
+      return new InMemoryCredentialRepository();
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "title": "KM VIP GiftCard",
+  "panels": [
+    { "type": "stat", "title": "Eventos ISSUE", "targets":[{"expr":"sum(giftcard_events{type=\"ISSUE\"})"}] },
+    { "type": "stat", "title": "Eventos CONSUME", "targets":[{"expr":"sum(giftcard_events{type=\"CONSUME\"})"}] },
+    { "type": "graph", "title": "KMs consumidos (rate)", "targets":[{"expr":"rate(giftcard_consume_kms_sum[5m])"}] },
+    { "type": "graph", "title": "Total KMs restantes (gauge)", "targets":[{"expr":"giftcard_remaining_total"}] }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

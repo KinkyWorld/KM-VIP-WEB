@@ -1,0 +1,126 @@
+﻿{
+    "root":  "C:\\Users\\RAF\\Downloads\\KM VIP WEB",
+    "when":  "2025-09-11T09:15:39",
+    "checks":  [
+                   {
+                       "ok":  true,
+                       "msg":  "OK dir: backend\\java-backend"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "OK dir: frontend"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "OK dir: db\\init"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "OK dir: monitoring"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "OK dir: tools"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "OK dir: .github\\workflows"
+                   },
+                   {
+                       "ok":  false,
+                       "msg":  "POM: falta spring-boot-starter-web"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "POM: dependencia spring-boot-starter-data-jpa presente"
+                   },
+                   {
+                       "ok":  false,
+                       "msg":  "POM: falta spring-boot-starter-cache"
+                   },
+                   {
+                       "ok":  false,
+                       "msg":  "POM: falta com.github.ben-manes:caffeine"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "POM: dependencia io.micrometer presente"
+                   },
+                   {
+                       "ok":  false,
+                       "msg":  "POM: falta com.networknt:json-schema-validator"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "application-dev.properties presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "application-prod.properties presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "SecurityConfig: CSP configurada"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "DB init: 02_audit.sql presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "DB init: 03_giftcard.sql presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "DB init: 04_profiles.sql presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "Grafana: webauthn.json presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "Grafana: giftcard.json presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "Grafana: dashboards.yml presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "frontend/package.json presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "vite.config.ts presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "frontend/index.html presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "src/main.tsx presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "AppLayout.tsx presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "E2E workflow base correcto"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "Dockerfile backend presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "Dockerfile frontend presente"
+                   },
+                   {
+                       "ok":  true,
+                       "msg":  "theme.css presente"
+                   }
+               ]
+}
