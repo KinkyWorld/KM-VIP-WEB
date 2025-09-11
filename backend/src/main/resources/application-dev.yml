@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/vipkm
+    username: vipkm
+    password: vipkm
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+app:
+  cors:
+    allowedOrigins: "http://localhost:5173"
+  security:
+    jwtSecret: "replace-with-strong-secret-and-move-to-vault"
+    jwtExpirationMinutes: 240
+  webauthn:
+    rpId: "localhost"
+    origin: "http://localhost:5173"

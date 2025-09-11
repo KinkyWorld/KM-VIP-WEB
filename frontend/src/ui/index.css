@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --vip-bg: #0b0b0c;
+  --vip-card: #111113;
+  --vip-ink: #0E0E10;
+  --vip-gold: #C6A969;
+  --vip-plat: #e7e7ea;
+
+  /* Escala tipográfica fluida para misma jerarquía móvil/desktop */
+  --fs-100: clamp(0.85rem, 0.8rem + 0.2vw, 0.95rem);
+  --fs-200: clamp(1.0rem, 0.95rem + 0.3vw, 1.1rem);
+  --fs-300: clamp(1.15rem, 1.05rem + 0.4vw, 1.3rem);
+  --fs-400: clamp(1.35rem, 1.2rem + 0.5vw, 1.6rem);
+  --fs-500: clamp(1.6rem, 1.4rem + 0.6vw, 2.0rem);
+}
+
+html, body, #root { height: 100%; }
+body { font-size: var(--fs-200); }
+
+.vip-card {
+  @apply rounded-vip shadow-vip border border-neutral-800;
+  background: linear-gradient(180deg, #101012 0%, #0C0C0D 100%);
+}
+
+.vip-gradient {
+  background: radial-gradient(1000px 600px at 10% -20%, rgba(198,169,105,.18), transparent 50%),
+              radial-gradient(800px 500px at 110% 0%, rgba(202,240,248,.12), transparent 40%),
+              #0b0b0c;
+}
+
+/* Tipos y controles */
+h1 { font-size: var(--fs-500); }
+h2 { font-size: var(--fs-400); }
+h3 { font-size: var(--fs-300); }
+
+.label { @apply text-sm text-neutral-300; }
+.input {
+  @apply w-full mt-1 rounded-lg bg-neutral-900 text-neutral-100 border border-neutral-700 px-3 py-2 outline-none focus:ring-2 focus:ring-vipGold;
+}
+.btn { @apply inline-flex items-center justify-center rounded-lg px-4 py-2 font-medium transition; }
+.btn-primary { @apply bg-vipGold text-vipInk hover:brightness-110 active:scale-[.99]; }
+.btn-ghost { @apply bg-neutral-900 text-neutral-200 border border-neutral-700 hover:bg-neutral-800; }
+.step-badge { @apply text-xs px-2 py-1 rounded-full border border-neutral-700 text-neutral-300; }
+
+/* Accesibilidad: menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
